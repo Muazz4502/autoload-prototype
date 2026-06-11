@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>famapp · Autoload Prototype</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ============================ LEFT NAV / SCENE PICKER ============================ -->
+  <aside class="nav-panel">
+    <div class="nav-brand">
+      <div class="logo">f</div>
+      <h1>Autoload</h1>
+    </div>
+    <p class="nav-sub">Interactive prototype · famapp<br>Click the phone or jump to any scene below.</p>
+
+    <div class="nav-group">
+      <p class="nav-group-title"><span class="dot payee"></span> Discovery &amp; Setup · Payee</p>
+      <button class="nav-item" data-go="home"><span class="num">1</span> Home — entry nudge</button>
+      <button class="nav-item" data-go="addpay"><span class="num">2</span> Insufficient balance moment</button>
+      <button class="nav-item" data-go="intro"><span class="num">3</span> Autoload intro</button>
+      <button class="nav-item" data-go="source"><span class="num">4</span> Choose who funds it</button>
+      <button class="nav-item" data-go="amount"><span class="num">5</span> Set amount &amp; trigger</button>
+      <button class="nav-item" data-go="review"><span class="num">6</span> Review &amp; confirm</button>
+      <button class="nav-item" data-go="pending"><span class="num">7</span> Request sent &amp; share</button>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-title"><span class="dot payer"></span> Approval · Payer (Mom)</p>
+      <button class="nav-item" data-go="wa"><span class="num">8</span> WhatsApp request</button>
+      <button class="nav-item" data-go="upireq"><span class="num">9</span> UPI mandate request</button>
+      <button class="nav-item" data-go="upipin"><span class="num">10</span> Enter UPI PIN</button>
+      <button class="nav-item" data-go="upiok"><span class="num">11</span> Mandate approved</button>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-title"><span class="dot manage"></span> Active &amp; Manage · Payee</p>
+      <button class="nav-item" data-go="active"><span class="num">12</span> Autoload is live</button>
+      <button class="nav-item" data-go="predebit"><span class="num">13</span> 24h pre-debit notice</button>
+      <button class="nav-item" data-go="loaded"><span class="num">14</span> Auto-loaded ✓</button>
+      <button class="nav-item" data-go="manage"><span class="num">15</span> Manage Autoload</button>
+      <button class="nav-item" data-go="history"><span class="num">16</span> Autoload history</button>
+      <button class="nav-item" data-go="paused"><span class="num">17</span> Paused state</button>
+    </div>
+
+    <div class="nav-foot">
+      <button class="reset-btn" onclick="resetDemo()">↺ Reset prototype</button>
+      <p class="nav-tip"><b>Tip:</b> the whole phone is interactive — buttons, keypads and chips all work. Use this panel to teleport to any moment.</p>
+    </div>
+  </aside>
+
+  <!-- ============================ STAGE / DEVICE ============================ -->
+  <main class="stage">
+    <div class="device-tag" id="deviceTag">
+      <span class="who"><span class="ava" id="dtAva" style="background:var(--amber);color:#121212">R</span><span id="dtName">Payee · Riya's phone</span></span>
+    </div>
+
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="statusbar" id="statusbar">
+        <span>1:53</span>
+        <span class="sb-right">●●●  📶  <span class="batt">72</span></span>
+      </div>
+
+      <!-- push notification slot -->
+      <div id="pushSlot"></div>
+
+      <div class="screens" id="screens">
+
+        <!-- ================= 1. HOME ================= -->
+        <section class="screen" id="screen-home">
+          <div style="padding:56px 16px 14px;display:flex;align-items:center;gap:12px;">
+            <div class="ava-c" style="width:40px;height:40px;background:#2d2d2d;font-size:14px;">R</div>
+            <div style="flex:1;background:var(--bg2);border-radius:30px;padding:11px 16px;color:var(--txt-3);font-size:14px;display:flex;align-items:center;gap:9px;">🔍 Pay any UPI ID</div>
+            <div class="ava-c" style="width:40px;height:40px;background:var(--bg2);font-size:16px;">➤</div>
+          </div>
+
+          <div style="padding:6px 16px;">
+            <div style="background:linear-gradient(135deg,#2a2a2a,#161616);border-radius:22px;height:150px;display:flex;align-items:center;padding:20px;position:relative;overflow:hidden;">
+              <div style="font-family:var(--money);font-weight:800;font-size:34px;line-height:.92;color:#fff;text-shadow:2px 2px 0 #000;">SCAN<br>TO PAY</div>
+              <div style="position:absolute;right:18px;bottom:14px;font-size:46px;">💸</div>
+            </div>
+          </div>
+
+          <!-- quick actions -->
+          <div style="padding:14px 16px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            <div class="card" style="padding:14px;text-align:center;font-size:12px;font-weight:600;"><div style="font-size:20px;margin-bottom:6px;">◳</div>Your QR</div>
+            <div class="card" style="padding:14px;text-align:center;font-size:12px;font-weight:600;"><div style="font-size:20px;margin-bottom:6px;">👁</div>Check Balance</div>
+            <div class="card" style="padding:14px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;" onclick="go('addmoney')"><div style="font-size:20px;margin-bottom:6px;">▭</div>Add Money</div>
+          </div>
+
+          <!-- AUTOLOAD NUDGE (entry point) -->
+          <div style="padding:16px 16px 4px;">
+            <p class="section-label" style="margin:4px 4px 8px;">New</p>
+            <div class="nudge" onclick="startSetup()">
+              <div class="n-ic">🔁</div>
+              <div class="n-body">
+                <div class="n-t">Never hit ₹0 again</div>
+                <div class="n-s">Set up Autoload — your wallet tops up automatically.</div>
+              </div>
+              <div class="n-cta">Set Up ›</div>
+            </div>
+          </div>
+
+          <div style="flex:1"></div>
+          <div class="botnav">
+            <div class="bn">🏛<span>Bank</span></div>
+            <div class="bn" onclick="go('wallet')">✕<span>Wallet</span></div>
+            <div class="bn act">⚡<span>Home</span></div>
+            <div class="bn">🏆<span>Rewards</span></div>
+            <div class="bn">🧴<span>Keeper</span></div>
+          </div>
+        </section>
+
+        <!-- ================= WALLET MENU ================= -->
+        <section class="screen" id="screen-wallet">
+          <div style="padding:56px 20px 8px;">
+            <p class="section-label" style="margin:6px 0 0;">Manage your money</p>
+          </div>
+          <div style="padding:0 20px;">
+            <div class="list-row"><div class="lr-ic">✕</div><div class="lr-body"><div class="lr-title">View FamX transactions</div></div><div class="lr-chev">›</div></div>
+            <div class="list-row"><div class="lr-ic">▭</div><div class="lr-body"><div class="lr-title">Saved payments modes</div></div><div class="lr-chev">›</div></div>
+            <div class="list-row"><div class="lr-ic">↧</div><div class="lr-body"><div class="lr-title">ATM withdrawals</div></div><div class="lr-chev">›</div></div>
+            <p class="section-label">FamX wallet details</p>
+            <!-- AUTOLOAD ENTRY POINT in wallet -->
+            <div class="list-row" onclick="autoloadEntry()" style="background:var(--amber-soft);border-radius:14px;padding:15px 12px;margin:2px -4px;">
+              <div class="lr-ic" style="color:var(--amber)">🔁</div>
+              <div class="lr-body"><div class="lr-title" style="color:var(--amber);font-weight:600;">Autoload</div><div class="lr-sub">Auto top-up your wallet</div></div>
+              <div class="lr-chev" style="color:var(--amber)">›</div>
+            </div>
+            <div class="list-row"><div class="lr-ic">↺</div><div class="lr-body"><div class="lr-title">Manage FamX Autopay</div></div><div class="lr-chev">›</div></div>
+            <div class="list-row"><div class="lr-ic">▢</div><div class="lr-body"><div class="lr-title">View Invoices</div></div><div class="lr-chev">›</div></div>
+            <div class="list-row"><div class="lr-ic">⊕</div><div class="lr-body"><div class="lr-title">Backup UPI ID</div></div><div class="lr-chev">›</div></div>
+          </div>
+          <div style="flex:1"></div>
+          <div class="botnav">
+            <div class="bn">🏛<span>Bank</span></div>
+            <div class="bn act">✕<span>Wallet</span></div>
+            <div class="bn" onclick="go('home')">⚡<span>Home</span></div>
+            <div class="bn">🏆<span>Rewards</span></div>
+            <div class="bn">🧴<span>Keeper</span></div>
+          </div>
+        </section>
+
+        <!-- ================= ADD MONEY (keypad) ================= -->
+        <section class="screen" id="screen-addmoney">
+          <div class="appbar"><div class="ab-back" onclick="go('home')">←</div><div class="ab-title">Add money<span class="ab-sub">Balance ₹98</span></div><div class="ab-right">◳</div></div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+            <div class="money-big amber-txt" style="font-size:62px;">₹500</div>
+          </div>
+          <!-- autoload promo card on add money -->
+          <div style="padding:0 20px 8px;">
+            <div class="nudge" onclick="startSetup()">
+              <div class="n-ic">🔁</div>
+              <div class="n-body"><div class="n-t">Tired of adding money manually?</div><div class="n-s">Let Autoload do it for you.</div></div>
+              <div class="n-cta">Set Up ›</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;padding:6px 20px 14px;">
+            <div class="chip">+ ₹50</div><div class="chip">+ ₹100</div><div class="chip">+ ₹500</div>
+          </div>
+          <div class="keypad" style="padding:0 16px 16px;margin-top:0;">
+            <div class="k">1</div><div class="k">2</div><div class="k">3</div>
+            <div class="k">4</div><div class="k">5</div><div class="k">6</div>
+            <div class="k">7</div><div class="k">8</div><div class="k">9</div>
+            <div class="k fn">.</div><div class="k">0</div><div class="k fn">⌫</div>
+          </div>
+          <div style="padding:0 20px 24px;"><button class="btn btn-primary">Add Money</button></div>
+        </section>
+
+        <!-- ================= ADD & PAY (insufficient balance) ================= -->
+        <section class="screen" id="screen-addpay">
+          <div style="padding:54px 18px 0;display:flex;align-items:center;justify-content:center;position:relative;">
+            <div class="ab-back" style="position:absolute;left:18px;" onclick="go('home')">←</div>
+            <div class="alert-pill">⚠ Insufficient balance</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px;">
+            <div class="ava-c" style="width:62px;height:62px;background:#3a3a3a;font-size:22px;">RB</div>
+            <div style="font-weight:800;font-size:18px;">Ritwick Bhaduri</div>
+            <div style="color:var(--txt-3);font-size:13px;">ritwick@fam</div>
+          </div>
+          <div style="display:flex;justify-content:center;margin-top:22px;">
+            <div style="background:var(--bg2);border-radius:18px;padding:14px 26px;font-family:var(--money);font-weight:800;font-size:32px;">₹100</div>
+          </div>
+
+          <!-- AUTOLOAD NUDGE at the highest-intent moment -->
+          <div style="padding:22px 20px 0;">
+            <div class="nudge" onclick="startSetup()">
+              <div class="n-ic">🔁</div>
+              <div class="n-body"><div class="n-t">Stop running out mid-payment</div><div class="n-s">Autoload keeps your wallet topped up automatically.</div></div>
+              <div class="n-cta">Set Up ›</div>
+            </div>
+          </div>
+
+          <div style="flex:1"></div>
+          <div style="padding:0 20px;">
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px;">
+              <div style="display:flex;align-items:center;gap:10px;"><span style="width:26px;height:26px;border-radius:50%;background:var(--amber);display:grid;place-items:center;color:#121212;font-size:13px;">f</span><span style="font-weight:600;font-size:14px;">FamX Wallet</span></div>
+              <div style="color:var(--red);font-size:13px;font-weight:600;">Balance ₹98</div>
+            </div>
+          </div>
+          <div style="padding:14px 20px 26px;"><button class="btn btn-primary">Add ₹2.00 and pay</button></div>
+        </section>
+
+        <!-- ================= 3. AUTOLOAD INTRO ================= -->
+        <section class="screen" id="screen-intro">
+          <div class="appbar"><div class="ab-back" onclick="go('home')">←</div><div class="ab-title">Autoload</div><div class="ab-right"></div></div>
+          <div class="screen-pad" style="padding-top:8px;">
+            <div style="text-align:center;margin:8px 0 26px;">
+              <div class="hero-ic" style="margin:0 auto 18px;">🔁</div>
+              <h2 style="font-size:24px;font-weight:800;margin:0 0 8px;">Set it once.<br>Never run out.</h2>
+              <p style="color:var(--txt-2);font-size:14px;line-height:1.55;margin:0 auto;max-width:280px;">Your wallet tops up automatically — funded by you, a parent, or a friend.</p>
+            </div>
+            <div>
+              <div class="vbul"><div class="vb-ic">⏱</div><div><div class="vb-t">On a schedule or when you're low</div><div class="vb-s">Pick a weekly/monthly date, or a balance threshold.</div></div></div>
+              <div class="vbul"><div class="vb-ic">🔒</div><div><div class="vb-t">Approved once, totally safe</div><div class="vb-s">The sender approves a UPI mandate and is notified 24h before every debit. They can stop anytime.</div></div></div>
+              <div class="vbul"><div class="vb-ic">🙌</div><div><div class="vb-t">No more asking every time</div><div class="vb-s">Money just arrives — no awkward reminders.</div></div></div>
+            </div>
+            <div class="mt-auto">
+              <p class="fine center" style="margin-bottom:14px;">A one-time ₹1 check confirms it works. You can cancel autoload anytime.</p>
+              <button class="btn btn-primary" onclick="go('source')">Set Up Autoload</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 4. SOURCE ================= -->
+        <section class="screen" id="screen-source">
+          <div class="appbar"><div class="ab-back" onclick="go('intro')">←</div><div class="ab-title">Who funds it?<span class="ab-sub">Step 1 of 3</span></div><div class="ab-right"></div></div>
+          <div class="screen-pad" style="padding-top:8px;">
+            <div style="background:var(--bg2);border-radius:30px;padding:12px 16px;color:var(--txt-3);font-size:14px;display:flex;align-items:center;gap:9px;margin-bottom:18px;">🔍 Search name or enter UPI ID</div>
+
+            <div class="opt" data-src="mom" onclick="pickSource(this,'mom','Mom','mom@oksbi','M','#e85d9e')">
+              <div class="ava-c opt-ic" style="background:#e85d9e;">M</div>
+              <div class="opt-body"><div class="opt-t">Mom</div><div class="opt-s">mom@oksbi · funded you 14 times</div></div>
+              <div class="opt-radio"></div>
+            </div>
+            <div class="opt" data-src="self" onclick="pickSource(this,'self','My HDFC Bank','riya@oksbi','H','#1e63c4')">
+              <div class="ava-c opt-ic" style="background:#1e63c4;">🏦</div>
+              <div class="opt-body"><div class="opt-t">My own bank</div><div class="opt-s">HDFC Bank ••7698 · fund it yourself</div></div>
+              <div class="opt-radio"></div>
+            </div>
+            <div class="opt" data-src="friend" onclick="pickSource(this,'friend','Ritwick Bhaduri','ritwick@fam','RB','#3a8f5f')">
+              <div class="ava-c opt-ic" style="background:#3a8f5f;">RB</div>
+              <div class="opt-body"><div class="opt-t">Ritwick Bhaduri</div><div class="opt-s">ritwick@fam · friend</div></div>
+              <div class="opt-radio"></div>
+            </div>
+
+            <p class="fine" style="margin-top:14px;">We'll send them a request to approve. They approve once in their own UPI app — you don't need their PIN.</p>
+            <div class="mt-auto"><button class="btn btn-primary" id="srcBtn" onclick="go('amount')" disabled>Continue</button></div>
+          </div>
+        </section>
+
+        <!-- ================= 5. AMOUNT + TRIGGER (combined) ================= -->
+        <section class="screen" id="screen-amount">
+          <div class="appbar"><div class="ab-back" onclick="go('source')">←</div><div class="ab-title">How much &amp; when?<span class="ab-sub">Step 2 of 3</span></div><div class="ab-right"></div></div>
+          <div class="screen-pad" style="padding-top:4px;">
+
+            <!-- amount block -->
+            <p class="section-label" style="margin-top:0;">Load this much each time</p>
+            <div class="card" style="text-align:center;padding:15px;cursor:pointer;" onclick="openAmtSheet()">
+              <div class="money-big" id="amtDisplay" style="font-size:40px;line-height:1;color:var(--txt-3);">₹0</div>
+              <div class="fine" id="amtHint" style="margin-top:7px;">Tap an amount, or enter your own</div>
+            </div>
+            <div id="amtChips" style="display:flex;gap:9px;justify-content:center;margin-top:12px;">
+              <div class="chip" onclick="setAmt(200)">₹200</div>
+              <div class="chip" onclick="setAmt(500)">₹500</div>
+              <div class="chip" onclick="setAmt(1000)">₹1,000</div>
+              <div class="chip" id="amtCustom" onclick="openAmtSheet()">Custom</div>
+            </div>
+
+            <!-- trigger block -->
+            <p class="section-label">And load it when…</p>
+            <div class="seg">
+              <div class="seg-b" id="seg-thr" onclick="pickTrigger('threshold')">I'm running low</div>
+              <div class="seg-b" id="seg-sch" onclick="pickTrigger('schedule')">On a schedule</div>
+            </div>
+
+            <!-- placeholder until a trigger is chosen -->
+            <div id="trg-placeholder" class="card" style="text-align:center;color:var(--txt-3);font-size:13px;padding:17px;border-style:dashed;">Choose how your wallet should top&nbsp;up</div>
+
+            <!-- threshold panel -->
+            <div id="trg-threshold" style="display:none;">
+              <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;">
+                <span style="color:var(--txt-2);font-size:13px;">Balance drops below</span>
+                <span class="money-big amber-txt" style="font-size:24px;" id="thrVal">₹—</span>
+              </div>
+              <div style="display:flex;gap:9px;justify-content:center;margin-top:11px;">
+                <div class="chip" onclick="setThr(this,50)">₹50</div>
+                <div class="chip" onclick="setThr(this,100)">₹100</div>
+                <div class="chip" onclick="setThr(this,200)">₹200</div>
+                <div class="chip" onclick="setThr(this,500)">₹500</div>
+              </div>
+            </div>
+
+            <!-- schedule panel -->
+            <div id="trg-schedule" style="display:none;">
+              <div class="opt" data-freq="weekly" onclick="pickFreq(this,'Every week')"><div class="opt-ic">📅</div><div class="opt-body"><div class="opt-t">Every week</div><div class="opt-s">Loads every Monday</div></div><div class="opt-radio"></div></div>
+              <div class="opt" data-freq="monthly" onclick="pickFreq(this,'Every month')"><div class="opt-ic">🗓</div><div class="opt-body"><div class="opt-t">Every month</div><div class="opt-s">Loads on the 1st</div></div><div class="opt-radio"></div></div>
+            </div>
+
+            <p class="fine center" id="planSummary" style="margin-top:16px;min-height:17px;"></p>
+
+            <div class="mt-auto"><button class="btn btn-primary" id="amtBtn" onclick="go('review')" disabled>Continue</button></div>
+          </div>
+
+          <!-- amount keypad bottom sheet -->
+          <div class="sheet-scrim" id="amtSheet" onclick="if(event.target===this)closeAmtSheet()">
+            <div class="sheet">
+              <div class="grab"></div>
+              <p class="section-label center" style="margin:0 0 2px;text-align:center;">Enter load amount</p>
+              <div class="money-big amber-txt center" id="amtSheetVal" style="font-size:46px;">₹0</div>
+              <div class="fine center" id="amtSheetHint" style="margin:6px 0 8px;">Between ₹100 and ₹5,000</div>
+              <div class="keypad" style="padding:0;margin-top:4px;">
+                <div class="k" onclick="amtKey('1')">1</div><div class="k" onclick="amtKey('2')">2</div><div class="k" onclick="amtKey('3')">3</div>
+                <div class="k" onclick="amtKey('4')">4</div><div class="k" onclick="amtKey('5')">5</div><div class="k" onclick="amtKey('6')">6</div>
+                <div class="k" onclick="amtKey('7')">7</div><div class="k" onclick="amtKey('8')">8</div><div class="k" onclick="amtKey('9')">9</div>
+                <div class="k fn"></div><div class="k" onclick="amtKey('0')">0</div><div class="k fn" onclick="amtKey('del')">⌫</div>
+              </div>
+              <button class="btn btn-primary" id="amtSheetDone" style="margin-top:12px;" onclick="commitAmt()" disabled>Set amount</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 7. REVIEW ================= -->
+        <section class="screen" id="screen-review">
+          <div class="appbar"><div class="ab-back" onclick="go('amount')">←</div><div class="ab-title">Review<span class="ab-sub">Step 3 of 3</span></div><div class="ab-right"></div></div>
+          <div class="screen-pad" style="padding-top:8px;">
+            <div class="card" style="margin-bottom:16px;">
+              <div class="kv"><span class="k-l">Load amount</span><span class="k-v money-big amber-txt" id="rvAmt" style="font-size:18px;">₹500</span></div>
+              <div class="kv"><span class="k-l">When</span><span class="k-v" id="rvTrigger">Balance drops below ₹100</span></div>
+              <div class="kv"><span class="k-l">Funded by</span><span class="k-v" id="rvSource">Mom<small id="rvVpa">mom@oksbi</small></span></div>
+              <div class="kv"><span class="k-l">Into</span><span class="k-v">My FamX Wallet</span></div>
+            </div>
+
+            <div class="card" style="background:var(--amber-soft);border-color:rgba(250,166,41,.25);display:flex;gap:11px;align-items:flex-start;">
+              <div style="font-size:18px;">🔒</div>
+              <div class="fine" style="color:var(--txt-2);"><b style="color:var(--txt);font-weight:600;">How approval works:</b> <span id="rvWho">Mom</span> gets a request in their UPI app. After a one-time ₹1 check, they're notified 24 hours before every debit and can cancel anytime.</div>
+            </div>
+
+            <div class="mt-auto">
+              <p class="fine center" style="margin-bottom:12px;">Only one active autoload at a time. You can change it later by cancelling and setting up again.</p>
+              <button class="btn btn-primary" onclick="confirmSetup()">Confirm &amp; send request</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 7. REQUEST SENT (share + waiting merged) ================= -->
+        <section class="screen" id="screen-pending">
+          <div class="appbar"><div class="ab-back" onclick="go('home')">←</div><div class="ab-title">Autoload</div><div class="ab-right"></div></div>
+          <div class="screen-pad" style="padding-top:6px;">
+            <div style="text-align:center;margin:4px 0 18px;">
+              <div class="pulse-ring" style="margin:0 auto 12px;"><div class="hero-ic" style="width:68px;height:68px;font-size:32px;box-shadow:none;">🔁</div></div>
+              <span class="badge amber" id="waitBadge">⏳ Waiting for approval · <span id="waitTimer">5:00</span></span>
+              <h2 style="font-size:21px;font-weight:800;margin:12px 0 6px;">Request sent to <span id="pdWho">Mom</span></h2>
+              <p style="color:var(--txt-2);font-size:13.5px;line-height:1.55;margin:0 auto;max-width:290px;"><span id="pdWho2">Mom</span> just needs to approve it once in their UPI app. The fastest way to nudge them is WhatsApp.</p>
+            </div>
+
+            <!-- ₹1 note -->
+            <div class="card" style="display:flex;gap:10px;align-items:flex-start;">
+              <div class="spinner" style="width:20px;height:20px;border-width:3px;flex-shrink:0;margin-top:1px;"></div>
+              <div class="fine" style="color:var(--txt-2);">Once approved, a one-time <b style="color:var(--txt)">₹1 check</b> confirms everything works. No real money loads until then.</div>
+            </div>
+
+            <div class="mt-auto">
+              <button class="btn btn-wa" onclick="go('wa')">Share via WhatsApp</button>
+              <div class="gap"></div>
+              <button class="btn btn-ghost" onclick="go('home')">I'll tell them myself</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 14. ACTIVE ================= -->
+        <section class="screen" id="screen-active">
+          <div class="screen-pad" style="justify-content:center;text-align:center;padding-top:62px;">
+            <div class="success-circle" style="margin-bottom:24px;"><div class="sc-inner">✓</div></div>
+            <h2 style="font-size:24px;font-weight:800;margin:0 0 8px;">Autoload is live! 🎉</h2>
+            <p style="color:var(--txt-2);font-size:14px;line-height:1.55;margin:0 auto 26px;max-width:285px;"><span id="acWho">Mom</span> approved your request. Your wallet will now top up <b style="color:var(--txt)" id="acRule">whenever it drops below ₹100</b>.</p>
+            <div class="card" style="text-align:left;">
+              <div class="kv"><span class="k-l">Loads</span><span class="k-v money-big amber-txt" id="acAmt" style="font-size:16px;">₹500</span></div>
+              <div class="kv"><span class="k-l">Funded by</span><span class="k-v" id="acSrc">Mom · mom@oksbi</span></div>
+              <div class="kv"><span class="k-l">Status</span><span class="k-v"><span class="badge green">● Active</span></span></div>
+            </div>
+            <div class="mt-auto">
+              <button class="btn btn-primary" onclick="go('manage')">Manage Autoload</button>
+              <div class="gap"></div>
+              <button class="btn btn-ghost" onclick="go('home')">Back to home</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 16. LOADED (post-transaction credit) ================= -->
+        <section class="screen" id="screen-loaded">
+          <div class="screen-pad" style="justify-content:center;text-align:center;padding-top:62px;">
+            <div class="success-circle" style="margin-bottom:22px;"><div class="sc-inner">↓</div></div>
+            <h2 style="font-size:22px;font-weight:800;margin:0 0 6px;">Wallet auto-loaded</h2>
+            <div class="money-big green-txt" style="font-size:40px;margin:6px 0;">+ ₹500</div>
+            <p style="color:var(--txt-2);font-size:14px;line-height:1.55;margin:2px auto 0;max-width:280px;">Your balance was low, so Autoload topped you up from <b style="color:var(--txt)" id="ldSrc">Mom</b>.</p>
+            <div class="card" style="text-align:left;margin-top:24px;">
+              <div class="kv"><span class="k-l">New balance</span><span class="k-v money-big" style="font-size:16px;">₹598</span></div>
+              <div class="kv"><span class="k-l">From</span><span class="k-v" id="ldSrc2">Mom · mom@oksbi</span></div>
+              <div class="kv"><span class="k-l">Time</span><span class="k-v">Today, 1:53 PM</span></div>
+            </div>
+            <div class="mt-auto">
+              <button class="btn btn-primary" onclick="go('manage')">View Autoload</button>
+              <div class="gap"></div>
+              <button class="btn btn-ghost" onclick="go('home')">Done</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 17. MANAGE ================= -->
+        <section class="screen" id="screen-manage">
+          <div class="appbar"><div class="ab-back" onclick="go('wallet')">←</div><div class="ab-title">Autoload</div><div class="ab-right">⋯</div></div>
+          <div class="screen-pad" style="padding-top:6px;">
+            <!-- active mandate card -->
+            <div class="card" id="mgCard" style="background:linear-gradient(135deg,rgba(250,166,41,.12),rgba(31,31,31,.6));border-color:rgba(250,166,41,.25);">
+              <div class="flex between aic" style="margin-bottom:14px;">
+                <span class="badge green" id="mgStatus">● Active</span>
+                <span class="fine">Set up today</span>
+              </div>
+              <div class="flex aic between" style="margin-bottom:4px;">
+                <div>
+                  <div class="fine">Loads</div>
+                  <div class="money-big amber-txt" id="mgAmt" style="font-size:30px;">₹500</div>
+                </div>
+                <div class="ava-c" id="mgAva" style="width:46px;height:46px;background:#e85d9e;font-size:17px;">M</div>
+              </div>
+              <div class="fine" id="mgRule" style="margin-top:8px;">When balance drops below ₹100 · funded by Mom</div>
+            </div>
+
+            <!-- controls -->
+            <div style="margin-top:18px;">
+              <div class="list-row" onclick="go('history')"><div class="lr-ic">🕘</div><div class="lr-body"><div class="lr-title">Autoload history</div><div class="lr-sub">See every top-up</div></div><div class="lr-chev">›</div></div>
+              <div class="divider"></div>
+              <div class="list-row" id="pauseRow" onclick="pauseAutoload()"><div class="lr-ic">⏸</div><div class="lr-body"><div class="lr-title">Pause autoload</div><div class="lr-sub">Stop top-ups, keep the setup</div></div><div class="lr-chev">›</div></div>
+              <div class="divider"></div>
+              <div class="list-row" onclick="openCancel()"><div class="lr-ic" style="color:var(--red)">⊘</div><div class="lr-body"><div class="lr-title" style="color:var(--red)">Cancel autoload</div><div class="lr-sub">End it for you and Mom</div></div><div class="lr-chev" style="color:var(--red)">›</div></div>
+            </div>
+
+            <div class="mt-auto">
+              <p class="fine center">Mom is notified 24 hours before every debit and can cancel from their own UPI app.</p>
+            </div>
+          </div>
+
+          <!-- cancel bottom sheet -->
+          <div class="sheet-scrim" id="cancelSheet">
+            <div class="sheet">
+              <div class="grab"></div>
+              <div style="text-align:center;font-size:40px;margin-bottom:6px;">⊘</div>
+              <h2 style="text-align:center;font-size:20px;font-weight:800;margin:0 0 8px;">Cancel autoload?</h2>
+              <p class="fine center" style="margin-bottom:22px;">Your wallet will stop topping up automatically. We'll let Mom know, and the mandate is removed from their UPI app too. You can set up a new autoload anytime.</p>
+              <button class="btn btn-danger" onclick="cancelAutoload()">Yes, cancel autoload</button>
+              <div class="gap"></div>
+              <button class="btn btn-ghost" onclick="closeCancel()">Keep it active</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 18. HISTORY ================= -->
+        <section class="screen" id="screen-history">
+          <div class="appbar"><div class="ab-back" onclick="go('manage')">←</div><div class="ab-title">Autoload history</div><div class="ab-right"></div></div>
+          <div class="screen-pad" style="padding-top:6px;">
+            <div class="hist"><div class="h-ic ok">↓</div><div class="h-body"><div class="h-t">Auto-loaded from Mom</div><div class="h-s">Today, 1:53 PM · balance hit ₹98</div></div><div class="h-amt green-txt">+₹500</div></div>
+            <div class="hist"><div class="h-ic ok">↓</div><div class="h-body"><div class="h-t">Auto-loaded from Mom</div><div class="h-s">8 Jun, 9:12 AM · balance hit ₹74</div></div><div class="h-amt green-txt">+₹500</div></div>
+            <div class="hist"><div class="h-ic fail">!</div><div class="h-body"><div class="h-t">Load failed</div><div class="h-s">3 Jun · Mom's bank had insufficient funds</div></div><div class="h-amt" style="color:var(--txt-3)">₹500</div></div>
+            <div class="hist"><div class="h-ic ok">↓</div><div class="h-body"><div class="h-t">Auto-loaded from Mom</div><div class="h-s">1 Jun, 6:40 PM · balance hit ₹52</div></div><div class="h-amt green-txt">+₹500</div></div>
+            <div class="hist"><div class="h-ic ok">✓</div><div class="h-body"><div class="h-t">₹1 validation check</div><div class="h-s">1 Jun · mandate approved by Mom</div></div><div class="h-amt" style="color:var(--txt-3)">₹1</div></div>
+          </div>
+        </section>
+
+        <!-- ================= 19. PAUSED ================= -->
+        <section class="screen" id="screen-paused">
+          <div class="appbar"><div class="ab-back" onclick="go('wallet')">←</div><div class="ab-title">Autoload</div><div class="ab-right">⋯</div></div>
+          <div class="screen-pad" style="padding-top:6px;">
+            <div class="card" style="border-color:rgba(255,255,255,.1);">
+              <div class="flex between aic" style="margin-bottom:14px;">
+                <span class="badge grey">⏸ Paused</span>
+                <span class="fine">No top-ups happening</span>
+              </div>
+              <div class="money-big" style="font-size:30px;color:var(--txt-2);" id="pzAmt">₹500</div>
+              <div class="fine" style="margin-top:8px;" id="pzRule">When balance drops below ₹100 · funded by Mom</div>
+            </div>
+            <div class="card" style="margin-top:14px;background:var(--amber-soft);border-color:rgba(250,166,41,.25);display:flex;gap:11px;align-items:flex-start;">
+              <div style="font-size:18px;">ℹ️</div>
+              <div class="fine" style="color:var(--txt-2)">Autoload is paused. Your wallet won't top up until you turn it back on. Mom has been notified.</div>
+            </div>
+            <div class="mt-auto">
+              <button class="btn btn-primary" onclick="unpauseAutoload()">▶ Resume autoload</button>
+              <div class="gap"></div>
+              <button class="btn btn-danger" onclick="openCancel()">Cancel instead</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 10. WHATSAPP (payer) ================= -->
+        <section class="screen wa-screen" id="screen-wa">
+          <div class="wa-bar">
+            <span style="color:#e9edef;font-size:20px;cursor:pointer;" onclick="go('pending')">←</span>
+            <div class="wa-ava">R</div>
+            <div><div class="wa-name">Riya 💛</div><div class="wa-status">online</div></div>
+          </div>
+          <div class="wa-body">
+            <div class="wa-msg out">Hi Mom! I set up Autoload on famapp so my wallet stays topped up 🙌<div class="wa-time">1:52 pm ✓✓</div></div>
+            <div class="wa-msg out">Can you approve the request in your UPI app? You'll get a notification before every payment and can stop anytime 🙏
+              <div class="wa-card">
+                <div class="wc-top"><div style="width:30px;height:30px;border-radius:8px;background:var(--amber);display:grid;place-items:center;color:#121212;font-weight:800;font-size:13px;">f</div><div><div style="font-weight:700;font-size:13px;">famapp Autoload</div><div style="font-size:11px;color:#8696a0;">₹500 · when low · approve in UPI app</div></div></div>
+                <div class="wc-link" onclick="go('upireq')">Open in UPI app ›</div>
+              </div>
+              <div class="wa-time">1:52 pm ✓✓</div>
+            </div>
+            <div class="wa-msg in">Sure beta, opening it now 👍<div class="wa-time">1:53 pm</div></div>
+          </div>
+          <div style="padding:10px 14px 26px;background:#0b141a;text-align:center;">
+            <button class="btn" style="background:#005c4b;color:#fff;" onclick="go('upireq')">Tap notification → open UPI app</button>
+          </div>
+        </section>
+
+        <!-- ================= 11. UPI REQUEST (payer) ================= -->
+        <section class="screen upi-screen" id="screen-upireq">
+          <div class="upi-top"><div class="ut-logo">U</div><div><div class="ut-name">UPI Pay</div><div style="font-size:11px;color:#888;">Autopay · Mandate request</div></div></div>
+          <div class="upi-body">
+            <div style="text-align:center;margin-bottom:8px;"><span style="background:#fff3d6;color:#9a6b12;font-size:12px;font-weight:700;padding:6px 13px;border-radius:30px;">⏱ New mandate · expires in 24h</span></div>
+            <div class="upi-card">
+              <div class="upi-merch">
+                <div class="um-logo">f</div>
+                <div class="um-name">FamPay (autoload)</div>
+                <div class="um-sub">Riya wants to set up Autoload</div>
+              </div>
+              <div style="margin-top:18px;">
+                <div class="upi-kv"><span class="uk-l">Type</span><span class="uk-v">UPI Autopay mandate</span></div>
+                <div class="upi-kv"><span class="uk-l">Max per debit</span><span class="uk-v">₹500.00</span></div>
+                <div class="upi-kv"><span class="uk-l">Frequency</span><span class="uk-v">As presented</span></div>
+                <div class="upi-kv"><span class="uk-l">From</span><span class="uk-v">mom@oksbi</span></div>
+                <div class="upi-kv"><span class="uk-l">Valid till</span><span class="uk-v">11 Jun 2027</span></div>
+              </div>
+            </div>
+            <div class="upi-note" style="margin-top:16px;"><span>🔔</span><span>You'll be notified <b>24 hours before</b> each debit and can pause or cancel this mandate anytime from your UPI app.</span></div>
+          </div>
+          <div style="padding:14px 18px 26px;background:#f4f5f7;">
+            <button class="upi-btn" onclick="go('upipin')">Approve with UPI PIN</button>
+            <div class="gap"></div>
+            <button class="upi-btn ghost" onclick="declineMandate()">Decline</button>
+          </div>
+        </section>
+
+        <!-- ================= 12. UPI PIN (payer) ================= -->
+        <section class="screen pin-screen" id="screen-upipin">
+          <div class="pin-top">
+            <div style="display:flex;align-items:center;gap:10px;color:#fff;"><span style="cursor:pointer;font-size:18px;" onclick="go('upireq')">←</span><div><div style="font-weight:700;font-size:15px;">SBI Bank</div><div style="font-size:11px;color:rgba(255,255,255,.6);">mom@oksbi</div></div></div>
+            <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;">
+              <span style="font-size:13px;color:rgba(255,255,255,.8);">FamPay Autoload mandate</span>
+              <span style="font-weight:700;">₹500.00</span>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;">
+            <div style="text-align:center;color:#fff;padding:24px 20px 0;">
+              <div style="font-size:14px;font-weight:600;">Enter 6-digit UPI PIN</div>
+              <div class="pin-dots" id="pinDots">
+                <div class="pd"></div><div class="pd"></div><div class="pd"></div>
+                <div class="pd"></div><div class="pd"></div><div class="pd"></div>
+              </div>
+            </div>
+            <div class="pinpad">
+              <div class="pk" onclick="pinKey()">1</div><div class="pk" onclick="pinKey()">2</div><div class="pk" onclick="pinKey()">3</div>
+              <div class="pk" onclick="pinKey()">4</div><div class="pk" onclick="pinKey()">5</div><div class="pk" onclick="pinKey()">6</div>
+              <div class="pk" onclick="pinKey()">7</div><div class="pk" onclick="pinKey()">8</div><div class="pk" onclick="pinKey()">9</div>
+              <div class="pk"></div><div class="pk" onclick="pinKey()">0</div><div class="pk" onclick="pinDel()">⌫</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 13. UPI OK (payer) ================= -->
+        <section class="screen upi-screen" id="screen-upiok">
+          <div class="upi-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+            <div class="success-circle" style="margin-bottom:22px;"><div class="sc-inner">✓</div></div>
+            <h2 style="color:#111;font-size:22px;font-weight:800;margin:0 0 8px;">Mandate approved</h2>
+            <p style="color:#666;font-size:14px;line-height:1.55;max-width:280px;margin:0 0 6px;">You've approved Riya's Autoload. A ₹1 verification debit was made. You'll be notified before each future debit.</p>
+            <div class="upi-card" style="width:100%;text-align:left;margin-top:18px;">
+              <div class="upi-kv"><span class="uk-l">To</span><span class="uk-v">FamPay (autoload)</span></div>
+              <div class="upi-kv"><span class="uk-l">For</span><span class="uk-v">Riya · ₹500/load</span></div>
+              <div class="upi-kv"><span class="uk-l">Status</span><span class="uk-v" style="color:#0a8f43;">● Active</span></div>
+            </div>
+            <button class="upi-btn" style="margin-top:24px;" onclick="payerApproved()">Done</button>
+          </div>
+        </section>
+
+        <!-- ================= 15. PRE-DEBIT (payer notice) ================= -->
+        <section class="screen upi-screen" id="screen-predebit">
+          <div class="upi-top"><div class="ut-logo">U</div><div><div class="ut-name">UPI Pay</div><div style="font-size:11px;color:#888;">Upcoming autopay</div></div></div>
+          <div class="upi-body">
+            <div class="upi-card">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><div style="width:46px;height:46px;border-radius:13px;background:#fff3d6;display:grid;place-items:center;font-size:22px;">🔔</div><div><div style="font-weight:800;font-size:16px;color:#111;">Upcoming debit in 24 hours</div><div style="font-size:12px;color:#888;">Mandatory pre-debit notice</div></div></div>
+              <div class="upi-kv"><span class="uk-l">Merchant</span><span class="uk-v">FamPay (autoload)</span></div>
+              <div class="upi-kv"><span class="uk-l">For</span><span class="uk-v">Riya's wallet</span></div>
+              <div class="upi-kv"><span class="uk-l">Amount</span><span class="uk-v">₹500.00</span></div>
+              <div class="upi-kv"><span class="uk-l">Debit on</span><span class="uk-v">12 Jun, ~1:53 PM</span></div>
+            </div>
+            <p style="font-size:12.5px;color:#888;line-height:1.6;margin-top:16px;text-align:center;">Riya's balance is low, so ₹500 will be debited from your account tomorrow. No action needed — or pause/cancel below.</p>
+          </div>
+          <div style="padding:14px 18px 26px;background:#f4f5f7;">
+            <button class="upi-btn ghost" onclick="go('upiok')">Manage mandate</button>
+            <div class="gap"></div>
+            <button class="upi-btn" style="background:#0a8f43;" onclick="triggerLoad()">OK, got it</button>
+          </div>
+        </section>
+
+      </div><!-- /screens -->
+    </div><!-- /phone -->
+
+    <div class="scene-caption" id="caption">Welcome — start at <b>Home</b> or pick any scene on the left.</div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
